@@ -29,8 +29,11 @@ export default function QuizView() {
       ? [...N5_QUIZ_QUESTIONS]
       : N5_QUIZ_QUESTIONS.filter((q) => q.unitNumber === selectedUnit);
 
-    // 랜덤 셔플
-    pool.sort(() => 0.5 - Math.random());
+    // 랜덤 셔플 (Fisher-Yates)
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
 
     if (quizMode === 'mock10') {
       return pool.slice(0, Math.min(pool.length, 10));
