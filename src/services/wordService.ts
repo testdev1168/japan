@@ -36,41 +36,4 @@ export const wordService = {
         (w.romaji ? w.romaji.toLowerCase().includes(q) : false)
     );
   },
-
-  /**
-   * 전체 단어 목록 반환
-   */
-  getAllWords(): WordCard[] {
-    return STARTER_WORDS;
-  },
-
-  /**
-   * 카테고리별 단어 목록 반환
-   */
-  getWordsByCategory(category: StudyCategory): WordCard[] {
-    return STARTER_WORDS.filter((word) => word.category === category);
-  },
-
-  /**
-   * 단어 검색 (한자, 발음, 한국어 뜻)
-   */
-  searchWords(query: string): WordCard[] {
-    const q = query.trim().toLowerCase();
-    if (!q) return STARTER_WORDS;
-
-    return STARTER_WORDS.filter(
-      (w) =>
-        w.kanji.toLowerCase().includes(q) ||
-        w.furigana.toLowerCase().includes(q) ||
-        w.meaning.toLowerCase().includes(q) ||
-        (w.romaji && w.romaji.toLowerCase().includes(q))
-    );
-  },
-
-  /**
-   * ID로 단일 단어 조회
-   */
-  getWordById(id: string): WordCard | undefined {
-    return STARTER_WORDS.find((w) => w.id === id);
-  },
 };
