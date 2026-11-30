@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { WordCard } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
+import { speakJapanese } from '@/utils/tts';
 import { RotateCw, Volume2 } from 'lucide-react';
 
 interface FlashcardProps {
@@ -19,13 +20,7 @@ export default function Flashcard({
   // 음성 재생 (Web Speech API 브라우저 기본 내장 지원)
   const handleSpeak = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(card.kanji);
-      utterance.lang = 'ja-JP';
-      utterance.rate = 0.85;
-      window.speechSynthesis.speak(utterance);
-    }
+    speakJapanese(card.kanji);
   };
 
   return (

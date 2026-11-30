@@ -33,7 +33,7 @@ japanese/
     │   ├── wordService.ts      # 단어 목록 조회/검색 + N5 전 단원 통합 단어장(681개) 결합 서비스
     │   └── studyStorage.ts     # localStorage 기반 암기 단어 ID + 학습 날짜/스트릭 + SRS 복습 기록 저장 서비스
     ├── utils/
-    │   └── tts.ts              # 일본어 TTS 재생 공통 유틸 (Web Speech API)
+    │   └── tts.ts              # 일본어 TTS 공통 유틸 (일본어 음성 명시 선택 + voices 캐싱 + cancel 유실 버그 회피)
     ├── types/
     │   └── index.ts          # 전역 타입 정의 (QuizQuestion, CurriculumUnit, WordCard 등)
     └── components/

@@ -1,5 +1,6 @@
 import { GrammarLesson } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
+import { speakJapanese } from '@/utils/tts';
 import { BookMarked, Volume2 } from 'lucide-react';
 
 interface LessonCardProps {
@@ -7,15 +8,7 @@ interface LessonCardProps {
 }
 
 export default function LessonCard({ lesson }: LessonCardProps) {
-  const playSentence = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ja-JP';
-      utterance.rate = 0.85;
-      window.speechSynthesis.speak(utterance);
-    }
-  };
+  const playSentence = (text: string) => speakJapanese(text);
 
   return (
     <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm space-y-3.5">

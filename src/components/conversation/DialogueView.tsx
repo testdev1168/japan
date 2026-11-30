@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DialogueSession, DialogueLine } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
+import { speakJapanese } from '@/utils/tts';
 import { Volume2, Eye, EyeOff, BookOpen, Lightbulb, PlayCircle } from 'lucide-react';
 
 interface DialogueViewProps {
@@ -16,15 +17,10 @@ export default function DialogueView({ sessions }: DialogueViewProps) {
   const currentSession = sessions.find((s) => s.id === selectedSessionId) || sessions[0];
 
   const playTTS = (text: string, lineId?: string) => {
-    if (lineId) setActiveLineId(lineId);
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ja-JP';
-      utterance.rate = 0.9;
-      utterance.onend = () => setActiveLineId(null);
-      window.speechSynthesis.speak(utterance);
-    }
+    speakJapanese(text, 0.9, {
+      onStart: lineId ? () => setActiveLineId(lineId) : undefined,
+      onEnd: () => setActiveLineId(null),
+    });
   };
 
   const playAllLines = () => {
@@ -38,15 +34,13 @@ export default function DialogueView({ sessions }: DialogueViewProps) {
         return;
       }
       const line = currentSession.lines[index];
-      setActiveLineId(line.id);
-      const utterance = new SpeechSynthesisUtterance(line.rawText);
-      utterance.lang = 'ja-JP';
-      utterance.rate = 0.9;
-      utterance.onend = () => {
-        index++;
-        setTimeout(playNext, 600); // 문장 사이 0.6초 텀
-      };
-      window.speechSynthesis.speak(utterance);
+      speakJapanese(line.rawText, 0.9, {
+        onStart: () => setActiveLineId(line.id),
+        onEnd: () => {
+          index++;
+          setTimeout(playNext, 600); // 문장 사이 0.6초 텀
+        },
+      });
     };
     playNext();
   };

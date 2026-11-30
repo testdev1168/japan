@@ -2,20 +2,13 @@ import { useState } from 'react';
 import KanaChart from '@/components/study/KanaChart';
 import LessonCard from '@/components/study/LessonCard';
 import { GRAMMAR_LESSONS } from '@/data/basicLessons';
+import { speakJapanese } from '@/utils/tts';
 import { Volume2, Sparkles, Hash, Calendar, Layers, BookOpen } from 'lucide-react';
 
 export default function AppendixView() {
   const [activeTab, setActiveTab] = useState<'kana' | 'numbers' | 'counters' | 'verbs' | 'grammar'>('numbers');
 
-  const playTTS = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ja-JP';
-      utterance.rate = 0.85;
-      window.speechSynthesis.speak(utterance);
-    }
-  };
+  const playTTS = (text: string) => speakJapanese(text);
 
   // 1. 숫자 1~10, 100, 1000, 10000 및 금액
   const NUMBERS_DATA = [

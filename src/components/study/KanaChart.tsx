@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { HIRAGANA_GROUPS, KATAKANA_GROUPS } from '@/data/basicLessons';
+import { speakJapanese } from '@/utils/tts';
 import { KanaCharacter } from '@/types';
 import { Volume2 } from 'lucide-react';
 
@@ -11,13 +12,7 @@ export default function KanaChart() {
 
   const playKanaSound = (char: KanaCharacter) => {
     setSelectedKana(char);
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(char.kana);
-      utterance.lang = 'ja-JP';
-      utterance.rate = 0.8;
-      window.speechSynthesis.speak(utterance);
-    }
+    speakJapanese(char.kana, 0.8);
   };
 
   return (

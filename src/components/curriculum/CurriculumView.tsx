@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CurriculumUnit, WordCard } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
 import Flashcard from '@/components/flashcard/Flashcard';
+import { speakJapanese } from '@/utils/tts';
 import {
   BookOpen,
   Volume2,
@@ -30,15 +31,7 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
   const words = currentUnit.words;
   const currentCard = words[cardIndex] || words[0];
 
-  const playTTS = (text: string) => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ja-JP';
-      utterance.rate = 0.85;
-      window.speechSynthesis.speak(utterance);
-    }
-  };
+  const playTTS = (text: string) => speakJapanese(text);
 
   const handleNextCard = () => {
     if (cardIndex < words.length - 1) setCardIndex((prev) => prev + 1);
