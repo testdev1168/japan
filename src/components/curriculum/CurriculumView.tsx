@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CurriculumUnit, WordCard } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
 import Flashcard from '@/components/flashcard/Flashcard';
-import { speakJapanese } from '@/utils/tts';
+import { speakJapanese, wordToKana } from '@/utils/tts';
 import {
   BookOpen,
   Volume2,
@@ -261,7 +261,7 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
           {/* C. 단어 + 즉시 실전문장 일체형 카드 리스트 */}
           <div className="space-y-3">
             {words.map((word: WordCard, idx) => {
-              const sampleSentence = `${word.kanji} です。`;
+              const sampleSentence = `${wordToKana(word)} です。`;
               const sampleKorean = `${word.meaning}입니다.`;
 
               return (
@@ -297,7 +297,7 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
 
                     <button
                       type="button"
-                      onClick={() => playTTS(word.kanji)}
+                      onClick={() => playTTS(wordToKana(word))}
                       className="p-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 rounded-xl transition border border-slate-100 shrink-0"
                       title="단어 발음 듣기"
                     >

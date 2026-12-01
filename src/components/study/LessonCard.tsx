@@ -1,6 +1,6 @@
 import { GrammarLesson } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
-import { speakJapanese } from '@/utils/tts';
+import { speakJapanese, segmentsToKana } from '@/utils/tts';
 import { BookMarked, Volume2 } from 'lucide-react';
 
 interface LessonCardProps {
@@ -36,7 +36,7 @@ export default function LessonCard({ lesson }: LessonCardProps) {
       <div className="space-y-2 pt-1 border-t border-slate-100">
         <span className="text-[11px] font-semibold text-slate-400">학습 예문</span>
         {lesson.examples.map((ex, idx) => {
-          const rawText = ex.sentence.map((s) => s.kanji).join('');
+          const speakText = segmentsToKana(ex.sentence);
           return (
             <div
               key={idx}
@@ -53,7 +53,7 @@ export default function LessonCard({ lesson }: LessonCardProps) {
 
               <button
                 type="button"
-                onClick={() => playSentence(rawText)}
+                onClick={() => playSentence(speakText)}
                 className="p-2 rounded-lg bg-white border border-slate-200/80 text-slate-500 hover:text-indigo-600 hover:border-indigo-200 transition shrink-0"
                 title="예문 듣기"
               >

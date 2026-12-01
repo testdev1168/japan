@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { QuizQuestion } from '@/types';
 import { N5_QUIZ_QUESTIONS } from '@/data/quizQuestions';
-import { speakJapanese } from '@/utils/tts';
+import { speakJapanese, extractSpeakable } from '@/utils/tts';
 import {
   CheckCircle2,
   XCircle,
@@ -42,7 +42,7 @@ export default function QuizView() {
 
   const currentQ: QuizQuestion = questions[currentIndex] || questions[0];
 
-  const playTTS = (text: string) => speakJapanese(text);
+  const playTTS = (text: string) => speakJapanese(extractSpeakable(text));
 
   const handleSelectOption = (idx: number) => {
     if (isAnswered) return;

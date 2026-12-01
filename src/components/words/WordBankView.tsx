@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { StudyCategory, WordCard } from '@/types';
 import { wordService } from '@/services/wordService';
 import { studyStorage } from '@/services/studyStorage';
-import { speakJapanese } from '@/utils/tts';
+import { speakJapanese, wordToKana } from '@/utils/tts';
 import CategoryTabs from '@/components/flashcard/CategoryTabs';
 import Flashcard from '@/components/flashcard/Flashcard';
 import FuriganaText from '@/components/common/FuriganaText';
@@ -261,7 +261,7 @@ export default function WordBankView() {
               )}
               <button
                 type="button"
-                onClick={() => speakJapanese(word.kanji)}
+                onClick={() => speakJapanese(wordToKana(word))}
                 className="p-1 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition"
                 title="발음 듣기"
                 aria-label={`${word.kanji} 발음 듣기`}

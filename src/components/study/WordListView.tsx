@@ -1,6 +1,6 @@
 import { WordCard } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
-import { speakJapanese } from '@/utils/tts';
+import { speakJapanese, wordToKana } from '@/utils/tts';
 import { Volume2, ArrowRight } from 'lucide-react';
 
 interface WordListViewProps {
@@ -10,7 +10,7 @@ interface WordListViewProps {
 
 export default function WordListView({ words, onGoToCards }: WordListViewProps) {
   const playWord = (word: WordCard) => {
-    speakJapanese(word.kanji);
+    speakJapanese(wordToKana(word));
   };
 
   return (

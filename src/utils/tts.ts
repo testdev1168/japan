@@ -73,3 +73,36 @@ export function stopSpeaking(): void {
     window.speechSynthesis.cancel();
   }
 }
+
+/**
+ * 발음용 가나 변환 헬퍼
+ *
+ * 한자 표기를 그대로 TTS에 넣으면 엔진이 음독/훈독을 임의로 선택해서
+ * 실제 발음과 완전히 다른 소리가 나는 문제가 있다. (예: 私 단독 → し)
+ * 데이터에 이미 정확한 읽기(후리가나)가 있으므로 가나를 우선 사용한다.
+ */
+
+/** 루비 세그먼트 배열 -> 발음용 가나 문자열 (세그먼트별 후리가나 우선) */
+export function segmentsToKana(segments: { kanji: string; furigana?: string }[]): string {
+  return segments.map((s) => s.furigana ?? s.kanji).join('');
+}
+
+/** 단어 카드 -> 발음용 가나 문자열 (후리가나 우선, 없으면 표기 그대로) */
+export function wordToKana(word: { kanji: string; furigana?: string }): string {
+  const reading = word.furigana?.trim();
+  return reading ? reading : word.kanji;
+}
+
+/**
+ * "私 (わたし)", "来る (くる, 오다)" 처럼 괄호 주석이 붙은 문자열에서
+ * 실제 발음 부분만 추출한다.
+ * - 괄호 안에 가나가 있으면 그 가나만 사용
+ * - 괄호에 가나가 없으면 괄호 앞 표기 사용
+ * - 괄호가 없으면 원본 그대로 반환
+ */
+export function extractSpeakable(text: string): string {
+  const paren = text.match(/\(([^)]*)\)/);
+  if (!paren || paren.index === undefined) return text.trim();
+  const kana = paren[1].match(/[ぁ-んァ-ヶー]+/g)?.join('') ?? '';
+  return kana || text.slice(0, paren.index).trim();
+}

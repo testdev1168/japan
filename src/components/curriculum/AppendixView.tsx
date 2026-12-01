@@ -2,7 +2,7 @@ import { useState } from 'react';
 import KanaChart from '@/components/study/KanaChart';
 import LessonCard from '@/components/study/LessonCard';
 import { GRAMMAR_LESSONS } from '@/data/basicLessons';
-import { speakJapanese } from '@/utils/tts';
+import { speakJapanese, extractSpeakable } from '@/utils/tts';
 import { Volume2, Sparkles, Hash, Calendar, Layers, BookOpen } from 'lucide-react';
 
 export default function AppendixView() {
@@ -200,7 +200,7 @@ export default function AppendixView() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => playTTS(item.kanji)}
+                  onClick={() => playTTS(item.read.split(' / ')[0].trim())}
                   className="p-2 bg-slate-50 hover:bg-amber-50 text-slate-400 hover:text-amber-600 rounded-xl transition shrink-0"
                 >
                   <Volume2 className="w-3.5 h-3.5" />
@@ -233,7 +233,7 @@ export default function AppendixView() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => playTTS(item.kanji)}
+                      onClick={() => playTTS(extractSpeakable(item.read))}
                       className="p-1.5 bg-white rounded-lg border border-slate-200 text-slate-400 hover:text-indigo-600 transition shrink-0"
                     >
                       <Volume2 className="w-3 h-3" />
@@ -267,7 +267,7 @@ export default function AppendixView() {
                       <span className="font-japanese text-indigo-700">{v.verb}</span>
                       <button
                         type="button"
-                        onClick={() => playTTS(v.verb)}
+                        onClick={() => playTTS(extractSpeakable(v.verb))}
                         className="text-slate-400 hover:text-indigo-600"
                       >
                         <Volume2 className="w-3.5 h-3.5" />

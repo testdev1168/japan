@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { DialogueSession, DialogueLine } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
-import { speakJapanese } from '@/utils/tts';
+import { speakJapanese, segmentsToKana } from '@/utils/tts';
 import { Volume2, Eye, EyeOff, BookOpen, Lightbulb, PlayCircle } from 'lucide-react';
 
 interface DialogueViewProps {
@@ -34,7 +34,7 @@ export default function DialogueView({ sessions }: DialogueViewProps) {
         return;
       }
       const line = currentSession.lines[index];
-      speakJapanese(line.rawText, 0.9, {
+      speakJapanese(segmentsToKana(line.sentence), 0.9, {
         onStart: () => setActiveLineId(line.id),
         onEnd: () => {
           index++;
@@ -174,7 +174,7 @@ export default function DialogueView({ sessions }: DialogueViewProps) {
                     {/* 개별 TTS 재생 버튼 */}
                     <button
                       type="button"
-                      onClick={() => playTTS(line.rawText, line.id)}
+                      onClick={() => playTTS(segmentsToKana(line.sentence), line.id)}
                       className="p-1.5 mt-1 rounded-full bg-white hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 border border-slate-200/80 shadow-2xs transition shrink-0"
                       title="한 문장 듣기"
                     >
