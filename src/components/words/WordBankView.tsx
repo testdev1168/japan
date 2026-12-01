@@ -27,6 +27,9 @@ type ViewMode = 'grid' | 'deck';
 type FilterStatus = 'all' | 'unmemorized' | 'review' | 'memorized';
 type HideMode = 'none' | 'meaning' | 'word';
 
+/** 그리드 모드 한 페이지에 표시할 카드 수 */
+const PAGE_SIZE = 20;
+
 /** 카테고리별 카드 "이미지" 상단 밴드 비주얼 메타 */
 const CATEGORY_META: Record<
   string,
@@ -73,6 +76,7 @@ export default function WordBankView() {
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [memorizedIds, setMemorizedIds] = useState<string[]>(() => studyStorage.getMemorizedIds());
   const [cardIndex, setCardIndex] = useState(0);
+  const [page, setPage] = useState(0);
 
   const toggleMemorized = (id: string) => {
     const wasMemorized = memorizedIds.includes(id);
@@ -142,9 +146,16 @@ export default function WordBankView() {
     : 0;
   const filteredMemorizedCount = filteredWords.filter((w) => memorizedIds.includes(w.id)).length;
 
+  // 그리드 페이지네이션 계산 (필터 결과가 줄어 페이지 범위를 벗어나도 안전하게 보정)
+  const totalPages = Math.max(1, Math.ceil(filteredWords.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages - 1);
+  const pageStart = safePage * PAGE_SIZE;
+  const pagedWords = filteredWords.slice(pageStart, pageStart + PAGE_SIZE);
+
   const selectCategory = (c: StudyCategory | 'all') => {
     setCategory(c);
     setCardIndex(0);
+    setPage(0);
   };
 
   const handlePrevCard = () => {
@@ -354,6 +365,7 @@ export default function WordBankView() {
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setCardIndex(0);
+                setPage(0);
               }}
               className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:border-indigo-500"
             />
@@ -375,6 +387,7 @@ export default function WordBankView() {
                 onClick={() => {
                   setFilterStatus(f.id);
                   setCardIndex(0);
+                  setPage(0);
                 }}
                 className={`px-2 py-1.5 rounded-lg transition-all ${
                   filterStatus === f.id
@@ -442,9 +455,43 @@ export default function WordBankView() {
               검색 조건에 맞는 단어가 없습니다.
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3">
-              {filteredWords.map((word, idx) => renderGridCard(word, idx))}
-            </div>
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                {pagedWords.map((word, idx) => renderGridCard(word, pageStart + idx))}
+              </div>
+
+              {/* 페이지네이션: 한 번에 전부 렌더링하지 않고 페이지 단위로 표시 */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 p-2.5 shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => setPage(safePage - 1)}
+                    disabled={safePage === 0}
+                    className="flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>이전</span>
+                  </button>
+
+                  <span className="text-[11px] font-bold text-slate-600 text-center">
+                    {safePage + 1} / {totalPages} 페이지
+                    <span className="block text-[10px] font-medium text-slate-400">
+                      {filteredWords.length}개 중 {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filteredWords.length)}
+                    </span>
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setPage(safePage + 1)}
+                    disabled={safePage >= totalPages - 1}
+                    className="flex items-center gap-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <span>다음</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
