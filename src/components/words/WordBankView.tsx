@@ -28,10 +28,8 @@ type ViewMode = 'grid' | 'list' | 'deck';
 type FilterStatus = 'all' | 'unmemorized' | 'review' | 'memorized';
 type HideMode = 'none' | 'meaning' | 'word';
 
-/** 이미지 카드 그리드 모드 한 페이지에 표시할 카드 수 */
-const PAGE_SIZE = 20;
-/** 리스트 모드 한 페이지에 표시할 행 수 (행이 카드보다 촘촘해서 더 많이 표시) */
-const LIST_PAGE_SIZE = 30;
+/** 한 페이지 단위 — 모든 보기 모드를 30개씩 끊어서 표시 */
+const PAGE_SIZE = 30;
 
 /** 카테고리별 카드 "이미지" 상단 밴드 비주얼 메타 */
 const CATEGORY_META: Record<
@@ -189,27 +187,28 @@ export default function WordBankView() {
     return list;
   }, [categoryWords, searchQuery, filterStatus, memorizedIds, dueIdSet]);
 
-  // 필터링 결과가 줄어들어 카드 인덱스가 범위를 벗어나면 처음으로
+  // 페이지네이션 계산 (모든 보기 모드를 30개 단위로 끊음, 범위를 벗어나면 보정)
+  const pageSize = PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(filteredWords.length / pageSize));
+  const safePage = Math.min(page, totalPages - 1);
+  const pageStart = safePage * pageSize;
+  const pagedWords = filteredWords.slice(pageStart, pageStart + pageSize);
+
+  // 현재 페이지의 카드가 줄어들어 카드 인덱스가 범위를 벗어나면 처음으로
   useEffect(() => {
-    if (filteredWords.length > 0 && cardIndex >= filteredWords.length) {
+    if (pagedWords.length > 0 && cardIndex >= pagedWords.length) {
       setCardIndex(0);
     }
-  }, [filteredWords.length, cardIndex]);
+  }, [pagedWords.length, cardIndex]);
 
-  const currentCard = filteredWords[cardIndex] || filteredWords[0];
+  // 덱 모드는 현재 페이지(30장) 안에서만 카드를 넘김
+  const currentCard = pagedWords[cardIndex] || pagedWords[0];
 
   const categoryMemorizedCount = categoryWords.filter((w) => memorizedIds.includes(w.id)).length;
   const categoryProgress = categoryWords.length > 0
     ? Math.round((categoryMemorizedCount / categoryWords.length) * 100)
     : 0;
-  const filteredMemorizedCount = filteredWords.filter((w) => memorizedIds.includes(w.id)).length;
-
-  // 페이지네이션 계산 (보기 모드별 페이지 크기 적용, 필터 결과가 줄어도 범위 보정)
-  const pageSize = viewMode === 'list' ? LIST_PAGE_SIZE : PAGE_SIZE;
-  const totalPages = Math.max(1, Math.ceil(filteredWords.length / pageSize));
-  const safePage = Math.min(page, totalPages - 1);
-  const pageStart = safePage * pageSize;
-  const pagedWords = filteredWords.slice(pageStart, pageStart + pageSize);
+  const pageMemorizedCount = pagedWords.filter((w) => memorizedIds.includes(w.id)).length;
 
   const selectCategory = (c: StudyCategory | 'all') => {
     setCategory(c);
@@ -218,13 +217,13 @@ export default function WordBankView() {
   };
 
   const handlePrevCard = () => {
-    if (filteredWords.length === 0) return;
-    setCardIndex((i) => (i - 1 + filteredWords.length) % filteredWords.length);
+    if (pagedWords.length === 0) return;
+    setCardIndex((i) => (i - 1 + pagedWords.length) % pagedWords.length);
   };
 
   const handleNextCard = () => {
-    if (filteredWords.length === 0) return;
-    setCardIndex((i) => (i + 1) % filteredWords.length);
+    if (pagedWords.length === 0) return;
+    setCardIndex((i) => (i + 1) % pagedWords.length);
   };
 
   const renderGridCard = (word: WordCard, idx: number) => {
@@ -683,10 +682,10 @@ export default function WordBankView() {
         <div className="space-y-4 animate-fadeIn">
           <div className="flex items-center justify-between text-xs text-slate-500 px-1 font-medium">
             <span>
-              카드 {cardIndex + 1} / {filteredWords.length}
+              카드 {cardIndex + 1} / {pagedWords.length} (페이지 {safePage + 1}/{totalPages})
             </span>
             <span className="text-emerald-600 font-bold">
-              외운 단어: {filteredMemorizedCount} / {filteredWords.length}
+              외운 단어: {pageMemorizedCount} / {pagedWords.length}
             </span>
           </div>
 
@@ -694,7 +693,7 @@ export default function WordBankView() {
             key={currentCard.id}
             card={currentCard}
             cardNumber={cardIndex + 1}
-            totalCards={filteredWords.length}
+            totalCards={pagedWords.length}
           />
 
           <div className="flex items-center justify-between gap-3 pt-1 px-1">
@@ -722,7 +721,7 @@ export default function WordBankView() {
 
             <button
               type="button"
-              onClick={() => setCardIndex(Math.floor(Math.random() * filteredWords.length))}
+              onClick={() => setCardIndex(Math.floor(Math.random() * pagedWords.length))}
               title="랜덤 섞기"
               className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl transition"
             >
@@ -738,6 +737,17 @@ export default function WordBankView() {
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
+
+          {/* 덱 모드에서도 30장 단위 페이지 이동 가능 */}
+          {totalPages > 1 && (
+            <PaginationBar
+              page={safePage}
+              totalPages={totalPages}
+              total={filteredWords.length}
+              pageSize={pageSize}
+              onPage={setPage}
+            />
+          )}
         </div>
       )}
     </div>
