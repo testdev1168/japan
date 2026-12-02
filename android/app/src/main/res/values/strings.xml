@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">JapaneseTravel</string>
+    <string name="title_activity_main">JapaneseTravel</string>
+    <string name="package_name">com.japanese.travel</string>
+    <string name="custom_url_scheme">com.japanese.travel</string>
+</resources>

@@ -1,0 +1,9 @@
+.vercel
+node_modules/
+dist/
+dist.tar.gz
+android/app/build/
+android/.gradle/
+android/build/
+*.local
+.DS_Store
