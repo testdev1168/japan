@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { N5_CURRICULUM_UNITS } from '@/data/n5Curriculum';
 import { wordService } from '@/services/wordService';
-import { studyStorage, toDateString } from '@/services/studyStorage';
+import { STUDY_ACTIVITY_EVENT, studyStorage, toDateString } from '@/services/studyStorage';
+import BackupRestoreCard from '@/components/stats/BackupRestoreCard';
 import { Flame, CalendarDays, BarChart3, BookOpen, Layers, TrendingUp, RotateCcw } from 'lucide-react';
 
 /**
@@ -10,12 +11,19 @@ import { Flame, CalendarDays, BarChart3, BookOpen, Layers, TrendingUp, RotateCcw
  * - 통합 단어장의 전체/카테고리별/N5 단원별 암기 진행률
  */
 export default function StatsView() {
+  const [storageRevision, setStorageRevision] = useState(0);
   const allWords = useMemo(() => wordService.getCombinedWords(), []);
-  const memorizedIds = useMemo(() => studyStorage.getMemorizedIds(), []);
-  const unitMasteryMap = useMemo(() => studyStorage.getUnitMasteryMap(), []);
-  const wrongAnswerCount = useMemo(() => studyStorage.getWrongAnswers().length, []);
-  const studyDates = useMemo(() => studyStorage.getStudyDates(), []);
-  const streak = useMemo(() => studyStorage.getStreak(), []);
+  const memorizedIds = useMemo(() => studyStorage.getMemorizedIds(), [storageRevision]);
+  const unitMasteryMap = useMemo(() => studyStorage.getUnitMasteryMap(), [storageRevision]);
+  const wrongAnswerCount = useMemo(() => studyStorage.getWrongAnswers().length, [storageRevision]);
+  const studyDates = useMemo(() => studyStorage.getStudyDates(), [storageRevision]);
+  const streak = useMemo(() => studyStorage.getStreak(), [storageRevision]);
+
+  useEffect(() => {
+    const handleStorageChange = () => setStorageRevision((revision) => revision + 1);
+    window.addEventListener(STUDY_ACTIVITY_EVENT, handleStorageChange);
+    return () => window.removeEventListener(STUDY_ACTIVITY_EVENT, handleStorageChange);
+  }, []);
 
   const today = toDateString(new Date());
   const studiedToday = studyDates.includes(today);
@@ -27,7 +35,7 @@ export default function StatsView() {
   const allWordIds = useMemo(() => allWords.map((w) => w.id), [allWords]);
   const dueReviewCount = useMemo(
     () => studyStorage.getDueWordIds(memorizedIds).filter((id) => allWordIds.includes(id)).length,
-    [memorizedIds, allWordIds]
+    [memorizedIds, allWordIds, storageRevision]
   );
 
   const categoryRows = useMemo(() => {
@@ -136,6 +144,8 @@ export default function StatsView() {
         </div>
         <span className="text-lg font-extrabold text-rose-500">{wrongAnswerCount}개</span>
       </div>
+
+      <BackupRestoreCard />
 
       {/* 3. 카테고리별 진행률 */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
