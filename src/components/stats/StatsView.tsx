@@ -177,7 +177,7 @@ export default function StatsView() {
         <TrendingUp className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
         <p>
           <b className="text-slate-700">단어장 탭</b>에서 외운 단어 표시를 하면 이곳의 진행률에 바로 반영됩니다.
-          다음 단계로 오늘 복습할 단어를 자동으로 걸러주는 SRS(간격 반복) 복습 기능이 준비 중입니다.
+          단어장 덱에서 '오늘 복습 완료'를 누르면 다음 복습일이 자동으로 잡히는 SRS(간격 반복) 복습이 적용됩니다.
         </p>
       </div>
     </div>

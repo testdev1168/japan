@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CurriculumUnit, WordCard } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
 import Flashcard from '@/components/flashcard/Flashcard';
-import { speakJapanese, wordToKana } from '@/utils/tts';
+import { segmentsToKana, speakJapanese, wordToKana } from '@/utils/tts';
 import {
   BookOpen,
   Volume2,
@@ -94,6 +94,7 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
   };
 
   const guide = getUnitGuide(currentUnit);
+  const grammarExample = currentUnit.grammarLesson.examples[0];
 
   return (
     <div className="space-y-4">
@@ -108,18 +109,19 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
           </span>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar snap-x snap-mandatory scroll-smooth" aria-label="N5 단원 목록">
           {units.map((unit) => {
             const isSelected = selectedUnit.unitNumber === unit.unitNumber;
             return (
               <button
                 key={unit.unitNumber}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => {
                   setSelectedUnit(unit);
                   setCardIndex(0);
                 }}
-                className={`flex-shrink-0 px-3.5 py-2.5 rounded-2xl border text-left transition ${
+                className={`flex-shrink-0 min-h-11 snap-start px-3.5 py-2.5 rounded-2xl border text-left transition ${
                   isSelected
                     ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
                     : 'bg-white text-slate-700 border-slate-200/90 hover:bg-slate-50'
@@ -135,30 +137,37 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
             );
           })}
         </div>
+        <p className="px-1 text-[10px] leading-relaxed text-slate-400">
+          카드를 옆으로 넘겨 20개 단원을 선택하세요.
+        </p>
       </div>
 
       {/* 2. 상단 통합 학습 ↔ 카드 복습 스위처 */}
-      <div className="bg-slate-200/80 p-1 rounded-2xl flex items-center text-xs font-bold">
+      <div className="bg-slate-200/80 p-1 rounded-2xl flex items-center text-[11px] font-bold">
         <button
           type="button"
+          aria-label="지침서 및 단어 문장 통합 학습"
+          aria-pressed={viewMode === 'integrated'}
           onClick={() => setViewMode('integrated')}
-          className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition ${
+          className={`flex-1 min-h-11 px-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition ${
             viewMode === 'integrated' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500'
           }`}
         >
-          <BookOpen className="w-4 h-4" />
-          <span>지침서 & 단어·문장 통합 학습</span>
+          <BookOpen className="w-4 h-4 shrink-0" />
+          <span>통합 학습</span>
         </button>
 
         <button
           type="button"
+          aria-label="플래시카드 자가 점검"
+          aria-pressed={viewMode === 'cards'}
           onClick={() => setViewMode('cards')}
-          className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition ${
+          className={`flex-1 min-h-11 px-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition ${
             viewMode === 'cards' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500'
           }`}
         >
-          <Layers className="w-4 h-4" />
-          <span>플래시카드 자가 점검</span>
+          <Layers className="w-4 h-4 shrink-0" />
+          <span>플래시카드</span>
         </button>
       </div>
 
@@ -169,21 +178,21 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
         <div className="space-y-4 animate-fadeIn">
           {/* A. 단원 안내 지침서 카드 */}
           <div className="bg-gradient-to-br from-indigo-50 via-white to-purple-50 p-5 rounded-3xl border border-indigo-100 shadow-sm space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="p-2 bg-indigo-600 text-white rounded-xl shadow-xs">
-                  <Compass className="w-4 h-4" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-extrabold text-slate-900">
+            <div className="flex items-start gap-3">
+              <span className="shrink-0 p-2 bg-indigo-600 text-white rounded-xl shadow-xs">
+                <Compass className="w-4 h-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <h3 className="break-keep text-sm font-extrabold leading-snug text-slate-900">
                     {currentUnit.title} 학습 지침서
                   </h3>
-                  <span className="text-[11px] text-indigo-600 font-semibold">선생님의 공부 가이드 & 꿀팁</span>
+                  <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+                    어휘 {words.length}개
+                  </span>
                 </div>
+                <span className="mt-0.5 block text-[11px] text-indigo-600 font-semibold">선생님의 공부 가이드 & 꿀팁</span>
               </div>
-              <span className="text-xs font-bold text-slate-400">
-                어휘 {words.length}개
-              </span>
             </div>
 
             {/* 단원 목표 */}
@@ -198,7 +207,7 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
 
             {/* 핵심 패턴 & 단어 갈아끼우기 (치환 공식) */}
             <div className="p-3.5 bg-indigo-600 text-white rounded-2xl shadow-sm space-y-2">
-              <div className="flex items-center justify-between text-indigo-200 text-[10px] font-bold uppercase tracking-wider">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold uppercase tracking-wider text-indigo-200">
                 <span>🔄 단어 갈아끼우기 (문장 확장 공식)</span>
                 <span>입으로 말해보기</span>
               </div>
@@ -243,15 +252,40 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
             </div>
           </div>
 
+          {grammarExample && (
+            <div className="rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-500">단원 문법 예문</div>
+                  <div className="mt-1 text-sm font-bold text-slate-800 font-japanese">
+                    <FuriganaText segments={grammarExample.sentence} showFurigana={showFurigana} />
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{grammarExample.translation}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => playTTS(segmentsToKana(grammarExample.sentence))}
+                  className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[10px] font-bold text-indigo-600 transition hover:bg-indigo-50"
+                  aria-label="단원 문법 예문 듣기"
+                  title="단원 문법 예문 듣기"
+                >
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>예문 듣기</span>
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* B. 후리가나 토글 바 */}
           <div className="flex items-center justify-between px-1">
             <span className="text-xs font-bold text-slate-700">
-              단어 + 실전문장 묶음 학습 ({words.length}개)
+              단원 단어 학습 ({words.length}개)
             </span>
             <button
               type="button"
               onClick={() => setShowFurigana(!showFurigana)}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:bg-slate-50 transition"
+              aria-pressed={showFurigana}
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition hover:bg-slate-50"
             >
               {showFurigana ? <EyeOff className="w-3 h-3 text-slate-400" /> : <Eye className="w-3 h-3 text-indigo-600" />}
               <span>{showFurigana ? '후리가나 숨기기' : '후리가나 보기'}</span>
@@ -261,8 +295,8 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
           {/* C. 단어 + 즉시 실전문장 일체형 카드 리스트 */}
           <div className="space-y-3">
             {words.map((word: WordCard, idx) => {
-              const sampleSentence = `${wordToKana(word)} です。`;
-              const sampleKorean = `${word.meaning}입니다.`;
+              const example = word.appliedSentence ?? word.example;
+              const exampleSpeech = example ? segmentsToKana(example.segments) : '';
 
               return (
                 <div
@@ -270,8 +304,8 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
                   className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs hover:border-indigo-200 transition space-y-2.5"
                 >
                   {/* 단어 영역 */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-baseline gap-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1">
                       <span className="w-5 text-xs font-bold text-slate-300">
                         {idx + 1}
                       </span>
@@ -298,7 +332,8 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
                     <button
                       type="button"
                       onClick={() => playTTS(wordToKana(word))}
-                      className="p-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 rounded-xl transition border border-slate-100 shrink-0"
+                      className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-slate-50 p-2 text-slate-400 transition hover:bg-indigo-50 hover:text-indigo-600"
+                      aria-label={`${word.kanji} 발음 듣기`}
                       title="단어 발음 듣기"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
@@ -309,36 +344,35 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
                     뜻: <span className="text-indigo-600 font-extrabold">{word.meaning}</span>
                   </div>
 
-                  {/* 문장 속 적용 (단어만 외우지 않고 문장으로 체득하는 핵심 영역) */}
-                  <div className="pl-7 pt-2 border-t border-slate-100/90">
-                    <div className="p-2.5 bg-slate-50 rounded-xl flex items-center justify-between gap-2 border border-slate-100">
-                      <div>
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
-                          <Sparkles className="w-3 h-3 text-amber-500" />
-                          <span>문장 속 실전 적용</span>
+                  {example && (
+                    <div className="border-t border-slate-100/90 pl-7 pt-2">
+                      <div className="flex items-start justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 p-2.5">
+                        <div className="min-w-0">
+                          <div className="mb-0.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                            <Sparkles className="h-3 w-3 text-amber-500" />
+                            <span>단어 예문</span>
+                          </div>
+                          <div className="text-xs font-bold text-slate-800 font-japanese">
+                            <FuriganaText segments={example.segments} showFurigana={showFurigana} />
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-slate-500">
+                            {example.translation}
+                          </div>
                         </div>
-                        <div className="text-xs font-bold text-slate-800 font-japanese">
-                          <FuriganaText
-                            segments={[{ kanji: word.kanji, furigana: word.furigana }, { kanji: ' です' }]}
-                            showFurigana={showFurigana}
-                          />
-                        </div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
-                          {sampleKorean}
-                        </div>
-                      </div>
 
-                      <button
-                        type="button"
-                        onClick={() => playTTS(sampleSentence)}
-                        className="px-2 py-1.5 bg-white hover:bg-indigo-50 text-indigo-600 border border-slate-200/80 rounded-lg text-[10px] font-bold transition flex items-center gap-1 shrink-0"
-                        title="문장 통째로 듣기"
-                      >
-                        <Volume2 className="w-3 h-3" />
-                        <span>문장 듣기</span>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => playTTS(exampleSpeech)}
+                          className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-slate-200/80 bg-white px-2 text-[10px] font-bold text-indigo-600 transition hover:bg-indigo-50"
+                          aria-label={`${word.kanji} 예문 듣기`}
+                          title="예문 통째로 듣기"
+                        >
+                          <Volume2 className="h-3 w-3" />
+                          <span>예문 듣기</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               );
             })}

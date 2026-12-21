@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { QuizQuestion } from '@/types';
 import { N5_QUIZ_QUESTIONS } from '@/data/quizQuestions';
 import { speakJapanese, extractSpeakable } from '@/utils/tts';
+import { studyStorage } from '@/services/studyStorage';
 import {
   CheckCircle2,
   XCircle,
@@ -48,6 +49,7 @@ export default function QuizView() {
     if (isAnswered) return;
     setSelectedOption(idx);
     setIsAnswered(true);
+    studyStorage.recordToday();
 
     if (idx === currentQ.correctIndex) {
       setScore((prev) => prev + 1);

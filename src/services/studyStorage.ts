@@ -7,6 +7,7 @@
 const MEMORIZED_KEY = 'ja_memorized_word_ids';
 const STUDY_DATES_KEY = 'ja_study_dates';
 const REVIEW_KEY = 'ja_review_map';
+export const STUDY_ACTIVITY_EVENT = 'ja:study-activity';
 
 /** 간격 반복(SRS 라이트) 복습 간격 (일 단위): 1일 → 2일 → 4일 → 7일 → 14일 */
 const REVIEW_INTERVALS_DAYS = [1, 2, 4, 7, 14];
@@ -70,6 +71,9 @@ export const studyStorage = {
     dates.add(toDateString(new Date()));
     const updated = [...dates].sort();
     writeJson(STUDY_DATES_KEY, updated);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(STUDY_ACTIVITY_EVENT));
+    }
     return updated;
   },
 
@@ -106,6 +110,7 @@ export const studyStorage = {
       nextDue: addDays(toDateString(new Date()), REVIEW_INTERVALS_DAYS[level]),
     };
     writeJson(REVIEW_KEY, map);
+    this.recordToday();
   },
 
   /**

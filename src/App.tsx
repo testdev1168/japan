@@ -9,17 +9,17 @@ import DialogueView from '@/components/conversation/DialogueView';
 import QuizView from '@/components/quiz/QuizView';
 import { N5_CURRICULUM_UNITS } from '@/data/n5Curriculum';
 import { DIALOGUE_SESSIONS } from '@/data/dialogueLessons';
-import { studyStorage } from '@/services/studyStorage';
+import { STUDY_ACTIVITY_EVENT, studyStorage } from '@/services/studyStorage';
 import { MessageSquare } from 'lucide-react';
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<TabType>('curriculum');
 
-  // 앱 실행 시 오늘 학습 기록을 남기고 연속 학습 일수 계산
   const [streakDays, setStreakDays] = useState<number>(() => studyStorage.getStreak());
   useEffect(() => {
-    studyStorage.recordToday();
-    setStreakDays(studyStorage.getStreak());
+    const handleStudyActivity = () => setStreakDays(studyStorage.getStreak());
+    window.addEventListener(STUDY_ACTIVITY_EVENT, handleStudyActivity);
+    return () => window.removeEventListener(STUDY_ACTIVITY_EVENT, handleStudyActivity);
   }, []);
 
   return (
