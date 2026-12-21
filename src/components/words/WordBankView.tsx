@@ -6,6 +6,7 @@ import { speakJapanese, wordToKana } from '@/utils/tts';
 import CategoryTabs from '@/components/flashcard/CategoryTabs';
 import Flashcard from '@/components/flashcard/Flashcard';
 import FuriganaText from '@/components/common/FuriganaText';
+import WordUsageInfo from '@/components/common/WordUsageInfo';
 import {
   Layers,
   LayoutGrid,
@@ -133,6 +134,7 @@ export default function WordBankView() {
   const [memorizedIds, setMemorizedIds] = useState<string[]>(() => studyStorage.getMemorizedIds());
   const [cardIndex, setCardIndex] = useState(0);
   const [page, setPage] = useState(0);
+  const [reviewRevision, setReviewRevision] = useState(0);
 
   const toggleMemorized = (id: string) => {
     const wasMemorized = memorizedIds.includes(id);
@@ -140,6 +142,11 @@ export default function WordBankView() {
     // 새로 외운 단어로 표시하면 간격 반복 복습 기록 시작
     if (!wasMemorized) studyStorage.recordReview(id);
     setMemorizedIds(updated);
+  };
+
+  const completeReview = (id: string) => {
+    studyStorage.recordReview(id);
+    setReviewRevision((prev) => prev + 1);
   };
 
   const toggleReveal = (id: string) => {
@@ -158,7 +165,7 @@ export default function WordBankView() {
   // 오늘 복습 기한인 단어 ID 집합 (암기된 단어 중)
   const dueIdSet = useMemo(
     () => new Set(studyStorage.getDueWordIds(memorizedIds)),
-    [memorizedIds]
+    [memorizedIds, reviewRevision]
   );
 
   // 현재 카테고리 내 오늘 복습할 단어 수
@@ -348,6 +355,8 @@ export default function WordBankView() {
               <div className="text-[11px] text-slate-400 mt-0.5">{word.example.translation}</div>
             </div>
           )}
+
+          <WordUsageInfo usage={word.usage} />
         </div>
       </div>
     );
@@ -446,6 +455,12 @@ export default function WordBankView() {
               <FuriganaText segments={word.example.segments} />
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">{word.example.translation}</div>
+          </div>
+        )}
+
+        {word.usage && (
+          <div className="px-3 pb-2">
+            <WordUsageInfo usage={word.usage} />
           </div>
         )}
       </div>
@@ -737,6 +752,17 @@ export default function WordBankView() {
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
+
+          {memorizedIds.includes(currentCard.id) && dueIdSet.has(currentCard.id) && (
+            <button
+              type="button"
+              onClick={() => completeReview(currentCard.id)}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-sky-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-sky-700"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              <span>오늘 복습 완료</span>
+            </button>
+          )}
 
           {/* 덱 모드에서도 30장 단위 페이지 이동 가능 */}
           {totalPages > 1 && (

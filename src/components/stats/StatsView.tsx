@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { N5_CURRICULUM_UNITS } from '@/data/n5Curriculum';
 import { wordService } from '@/services/wordService';
-import { studyStorage, toDateString } from '@/services/studyStorage';
+import { STUDY_ACTIVITY_EVENT, studyStorage, toDateString } from '@/services/studyStorage';
+import BackupRestoreCard from '@/components/stats/BackupRestoreCard';
 import { Flame, CalendarDays, BarChart3, BookOpen, Layers, TrendingUp, RotateCcw } from 'lucide-react';
 
 /**
@@ -10,10 +11,19 @@ import { Flame, CalendarDays, BarChart3, BookOpen, Layers, TrendingUp, RotateCcw
  * - 통합 단어장의 전체/카테고리별/N5 단원별 암기 진행률
  */
 export default function StatsView() {
+  const [storageRevision, setStorageRevision] = useState(0);
   const allWords = useMemo(() => wordService.getCombinedWords(), []);
-  const memorizedIds = useMemo(() => studyStorage.getMemorizedIds(), []);
-  const studyDates = useMemo(() => studyStorage.getStudyDates(), []);
-  const streak = useMemo(() => studyStorage.getStreak(), []);
+  const memorizedIds = useMemo(() => studyStorage.getMemorizedIds(), [storageRevision]);
+  const unitMasteryMap = useMemo(() => studyStorage.getUnitMasteryMap(), [storageRevision]);
+  const wrongAnswerCount = useMemo(() => studyStorage.getWrongAnswers().length, [storageRevision]);
+  const studyDates = useMemo(() => studyStorage.getStudyDates(), [storageRevision]);
+  const streak = useMemo(() => studyStorage.getStreak(), [storageRevision]);
+
+  useEffect(() => {
+    const handleStorageChange = () => setStorageRevision((revision) => revision + 1);
+    window.addEventListener(STUDY_ACTIVITY_EVENT, handleStorageChange);
+    return () => window.removeEventListener(STUDY_ACTIVITY_EVENT, handleStorageChange);
+  }, []);
 
   const today = toDateString(new Date());
   const studiedToday = studyDates.includes(today);
@@ -25,7 +35,7 @@ export default function StatsView() {
   const allWordIds = useMemo(() => allWords.map((w) => w.id), [allWords]);
   const dueReviewCount = useMemo(
     () => studyStorage.getDueWordIds(memorizedIds).filter((id) => allWordIds.includes(id)).length,
-    [memorizedIds, allWordIds]
+    [memorizedIds, allWordIds, storageRevision]
   );
 
   const categoryRows = useMemo(() => {
@@ -45,9 +55,20 @@ export default function StatsView() {
     return N5_CURRICULUM_UNITS.map((u) => {
       const total = u.words.length;
       const done = u.words.filter((w) => memorizedIds.includes(w.id)).length;
-      return { unitNumber: u.unitNumber, title: u.title, total, done };
+      const masteryResults = unitMasteryMap[String(u.unitNumber)]?.results ?? {};
+      const masteryAnswered = Object.keys(masteryResults).length;
+      const masteryCorrect = Object.values(masteryResults).filter(Boolean).length;
+      const masteryPercent = masteryAnswered > 0 ? Math.round((masteryCorrect / masteryAnswered) * 100) : 0;
+      return {
+        unitNumber: u.unitNumber,
+        title: u.title,
+        total,
+        done,
+        masteryAnswered,
+        masteryPercent,
+      };
     });
-  }, [memorizedIds]);
+  }, [memorizedIds, unitMasteryMap]);
 
   return (
     <div className="space-y-4">
@@ -111,6 +132,21 @@ export default function StatsView() {
         <span className="text-lg font-extrabold text-sky-600">{dueReviewCount}개</span>
       </div>
 
+      <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex items-center gap-2">
+          <span className="rounded-xl bg-rose-50 p-2 text-rose-600">
+            <BookOpen className="h-4 w-4" />
+          </span>
+          <div>
+            <h3 className="text-sm font-bold text-slate-800">오답 노트</h3>
+            <p className="text-[11px] text-slate-400">퀴즈 탭에서 틀린 문제를 다시 풀 수 있습니다.</p>
+          </div>
+        </div>
+        <span className="text-lg font-extrabold text-rose-500">{wrongAnswerCount}개</span>
+      </div>
+
+      <BackupRestoreCard />
+
       {/* 3. 카테고리별 진행률 */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <div className="flex items-center gap-2">
@@ -143,13 +179,13 @@ export default function StatsView() {
           <span className="p-2 bg-sky-50 text-sky-600 rounded-xl">
             <BookOpen className="w-4 h-4" />
           </span>
-          <h3 className="text-sm font-bold text-slate-800">N5 정규 코스 단원별 암기</h3>
+          <h3 className="text-sm font-bold text-slate-800">N5 단원별 암기 & 퀴즈 이해도</h3>
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {unitRows.map((u) => (
             <div
               key={u.unitNumber}
-              className={`flex-shrink-0 w-20 p-2.5 rounded-xl border text-center transition ${
+              className={`flex-shrink-0 w-24 p-2.5 rounded-xl border text-center transition ${
                 u.done === u.total && u.total > 0
                   ? 'bg-emerald-50 border-emerald-200'
                   : u.done > 0
@@ -158,14 +194,17 @@ export default function StatsView() {
               }`}
             >
               <div className="text-[10px] font-bold text-slate-500">제 {u.unitNumber}과</div>
-              <div className="text-xs font-extrabold text-slate-800 mt-0.5">
-                {u.done}/{u.total}
+              <div className="mt-0.5 text-xs font-extrabold text-slate-800">
+                {u.done}/{u.total}<span className="ml-1 text-[9px] font-medium text-slate-400">암기</span>
               </div>
               <div className="w-full bg-slate-200/70 rounded-full h-1 mt-1.5 overflow-hidden">
                 <div
                   className={`h-full rounded-full ${u.done === u.total && u.total > 0 ? 'bg-emerald-500' : 'bg-indigo-400'}`}
                   style={{ width: `${u.total > 0 ? Math.round((u.done / u.total) * 100) : 0}%` }}
                 />
+              </div>
+              <div className="mt-1.5 text-[9px] font-semibold text-slate-400">
+                이해도 {u.masteryAnswered > 0 ? `${u.masteryPercent}%` : '미측정'}
               </div>
             </div>
           ))}
@@ -177,7 +216,7 @@ export default function StatsView() {
         <TrendingUp className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
         <p>
           <b className="text-slate-700">단어장 탭</b>에서 외운 단어 표시를 하면 이곳의 진행률에 바로 반영됩니다.
-          다음 단계로 오늘 복습할 단어를 자동으로 걸러주는 SRS(간격 반복) 복습 기능이 준비 중입니다.
+          단어장 덱에서 '오늘 복습 완료'를 누르면 다음 복습일이 자동으로 잡히는 SRS(간격 반복) 복습이 적용됩니다.
         </p>
       </div>
     </div>

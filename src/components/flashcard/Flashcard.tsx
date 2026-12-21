@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { WordCard } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
+import WordUsageInfo from '@/components/common/WordUsageInfo';
 import { speakJapanese, wordToKana } from '@/utils/tts';
+import { studyStorage } from '@/services/studyStorage';
 import { RotateCw, Volume2 } from 'lucide-react';
 
 interface FlashcardProps {
@@ -23,10 +25,28 @@ export default function Flashcard({
     speakJapanese(wordToKana(card));
   };
 
+  const handleFlip = () => {
+    setIsFlipped((prev) => !prev);
+    studyStorage.recordToday();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleFlip();
+    }
+  };
+
   return (
     <div
-      onClick={() => setIsFlipped(!isFlipped)}
-      className="cursor-pointer select-none perspective group w-full"
+      role="button"
+      tabIndex={0}
+      aria-label={isFlipped ? '플래시카드 앞면으로 돌아가기' : '플래시카드 정답 보기'}
+      aria-pressed={isFlipped}
+      onClick={handleFlip}
+      onKeyDown={handleKeyDown}
+      className="cursor-pointer select-none perspective group w-full rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
     >
       <div
         className={`relative w-full min-h-[300px] rounded-3xl p-6 transition-all duration-300 shadow-md border flex flex-col justify-between ${
@@ -102,6 +122,8 @@ export default function Flashcard({
                   </div>
                 </div>
               )}
+
+              <WordUsageInfo usage={card.usage} />
             </div>
           )}
         </div>

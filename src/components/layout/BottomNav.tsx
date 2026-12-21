@@ -17,7 +17,7 @@ export default function BottomNav({ currentTab, onTabChange }: BottomNavProps) {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2">
+    <nav className="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-1 pt-2" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
       <ul className="flex items-center justify-around">
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -28,14 +28,16 @@ export default function BottomNav({ currentTab, onTabChange }: BottomNavProps) {
               <button
                 type="button"
                 onClick={() => onTabChange(tab.id)}
-                className={`w-full flex flex-col items-center justify-center py-1 transition-colors duration-150 ${
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={tab.label}
+                className={`w-full min-h-11 flex flex-col items-center justify-center py-1.5 transition-colors duration-150 ${
                   isActive
                     ? 'text-indigo-600 font-semibold'
                     : 'text-slate-400 hover:text-slate-600'
                 }`}
               >
-                <Icon className={`w-4 h-4 mb-1 ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
-                <span className="text-[10px] tracking-tight">{tab.label}</span>
+                <Icon className={`mb-1 h-[18px] w-[18px] ${isActive ? 'stroke-[2.5]' : 'stroke-2'}`} />
+                <span className="text-[10px] leading-tight tracking-tight">{tab.label}</span>
               </button>
             </li>
           );

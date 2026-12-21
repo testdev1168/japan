@@ -1,6 +1,9 @@
 import { CurriculumUnit } from '@/types';
+import { N5_WORD_EXAMPLES } from '@/data/n5WordExamples';
+import { WORD_USAGE } from '@/data/wordUsage';
+import { GRAMMAR_EXAMPLES } from '@/data/grammarExamples';
 
-export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
+const CURRICULUM_UNITS: CurriculumUnit[] = [
   {
     "unitNumber": 1,
     "title": "제 1과: 첫 만남 & 자기소개",
@@ -12,20 +15,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 1과 문법 해설",
       "pattern": "A は B です / ではありません / ですか",
       "description": "조사 は[와]는 \"~은/는\"을 뜻합니다. です는 \"~입니다\", では(じゃ)ありません은 \"~이/가 아닙니다\".",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "私",
-              "furigana": "わたし"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "나, 저입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -426,20 +416,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 2과 문법 해설",
       "pattern": "これ・それ・あれ は [사물] です / [명사] の [명사]",
       "description": "말하는 이 중심: これ(이것), 듣는 이 중심: それ(그것), 둘 다 멀리: あれ(저것). 조사 の는 소유나 소속을 나타냅니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "これ",
-              "furigana": "これ"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "이것입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -840,20 +817,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 3과 문법 해설",
       "pattern": "[장소] は ここ・そこ・あそこ です / [사물] は いくらですか",
       "description": "장소 지시: ここ(여기), そこ(거기), あそこ(저기), どこ(어디). 방향/정중: こちら, そちら, あちら.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "ここ",
-              "furigana": "ここ"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "여기입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -1254,20 +1218,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 4과 문법 해설",
       "pattern": "[시간] に [동사] ます / 〜から 〜まで",
       "description": "구체적인 시각 뒤에 조사 に(~에)를 붙이고, 동작의 시작과 끝은 から(~부터)와 まで(~까지)를 씁니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "起きる",
-              "furigana": "おきる"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "일어나다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -1723,20 +1674,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 5과 문법 해설",
       "pattern": "[장소] へ 行きます / [수단] で 行きます",
       "description": "이동 목적지를 나타낼 때는 조사 へ[에]를 쓰고, 이동 수단이나 방법은 조사 で[로/타고]를 씁니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "土曜日",
-              "furigana": "どようび"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "토요일입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -2192,20 +2130,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 6과 문법 해설",
       "pattern": "[사물] を [동사] ます / [장소] で [동사] ます",
       "description": "행동의 목적어에는 조사 を[오]를 쓰고, 동작이 일어나는 장소에는 조사 で[에서]를 씁니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "食べる",
-              "furigana": "たべる"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "먹다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -2661,20 +2586,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 7과 문법 해설",
       "pattern": "[도구] で [동사] / [사람] に あげます・もらいます",
       "description": "수단/도구는 で, 사람에게 주거나 받을 때는 대상에 に를 붙입니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "切る",
-              "furigana": "きる"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "자르다, 깎다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -3075,20 +2987,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 8과 문법 해설",
       "pattern": "[명사] は [형용사] です / [형용사] な [명사]",
       "description": "이형용사는 어미가 い로 끝나며 명사를 바로 수식합니다. 나형용사는 명사를 수식할 때 な를 붙입니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "ハンサム",
-              "furigana": "ハンサム"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "잘생긴입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -3500,20 +3399,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 9과 문법 해설",
       "pattern": "[명사] が 好きです / [문장] から、[문장]",
       "description": "취향이나 능력을 나타낼 때는 목적어에 조사 を 대신 が를 씁니다. 문장 끝의 から는 원인/이유(~때문에)를 나타냅니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "わかる",
-              "furigana": "わかる"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "알다, 이해하다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -3969,20 +3855,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 10과 문법 해설",
       "pattern": "[장소] に [명사] が あります・います",
       "description": "스스로 움직이지 못하는 사물/식물은 あります, 사람이나 동물은 います를 씁니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "いる",
-              "furigana": "いる"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "있다 (생물/사람)입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -4438,20 +4311,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 11과 문법 해설",
       "pattern": "[사물] を [수량] ください / 1か月に [횟수] 回",
       "description": "수량사는 조사 없이 동사 앞에 바로 놓입니다. 물건을 주문할 때는 [물건] を [개수] ください라고 합니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "一つ",
-              "furigana": "ひとつ"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "하나 (1개)입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -4907,20 +4767,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 12과 문법 해설",
       "pattern": "A より B のほうが [형용사] です / [범위] の中で [사물] が一番です",
       "description": "A보다 B가 더 ~하다: A より B のほうが. 범위 중에서 제일 ~하다: 〜の中で〜がいちばん.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "簡単",
-              "furigana": "かんたん"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "간단한입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -5332,20 +5179,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 13과 문법 해설",
       "pattern": "[동사] たいです / [동사] に 行きます",
       "description": "내 희망을 나타낼 때는 동사 ます형에 たい입니다. 목적을 가지고 이동할 때는 동사 ます형에 に行きます입니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "遊びます",
-              "furigana": "あそびます"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "놀다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -5735,20 +5569,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 14과 문법 해설",
       "pattern": "[동사] てください / [동사] ています",
       "description": "정중하게 부탁할 때는 〜てください, 지금 동작이 진행 중일 때는 〜ています를 씁니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "つけます",
-              "furigana": "つけます"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "(전원을) 켜다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -6127,20 +5948,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 15과 문법 해설",
       "pattern": "[동사] てもいいですか / [동사] てはいけません",
       "description": "허가를 구할 때는 〜てもいいですか, 금지할 때는 〜てはいけません을 씁니다. 살고 있다/결혼해 있다는 상태는 〜ています입니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "置きます",
-              "furigana": "おきます"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "놓다, 두다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -6398,20 +6206,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 16과 문법 해설",
       "pattern": "[동사] てから、[동사] ます",
       "description": "동작의 시간적 선후 관계를 확실히 할 때는 〜てから(~하고 나서)를 씁니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "乗ります",
-              "furigana": "のります"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "타다 (전철/차)입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -6836,8 +6631,8 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
         "id": "u16_39",
         "category": "n5_curriculum",
         "unitNumber": 16,
-        "kanji": "どの〜",
-        "furigana": "どの〜",
+        "kanji": "どの",
+        "furigana": "どの",
         "romaji": "dono",
         "meaning": "어느 ~",
         "partOfSpeech": "연체사",
@@ -6856,20 +6651,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 17과 문법 해설",
       "pattern": "[동사] ないでください / [동사] なければなりません",
       "description": "하지 말 것을 정중히 요청할 때는 〜ないでください, 의무나 당연함을 나타낼 때는 〜なければなりません을 씁니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "覚えます",
-              "furigana": "おぼえます"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "기억하다, 외우다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -7160,20 +6942,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 18과 문법 해설",
       "pattern": "[동사 사전형] ことができます / 趣味は [동사] ことです",
       "description": "동사의 기본형 뒤에 ことができる를 붙이면 능력이나 상황적 가능(~할 수 있다)을 표현합니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "できます",
-              "furigana": "できます"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "할 수 있다, 생기다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -7453,20 +7222,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 19과 문법 해설",
       "pattern": "[동사 た형] ことがあります / 〜たり 〜たり します",
       "description": "과거의 경험을 나타낼 때는 〜たことがある, 여러 동작을 예시로 들 때는 〜たり〜たりします를 씁니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "登ります",
-              "furigana": "のぼります"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "(산을) 오르다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -7605,9 +7361,9 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
         "id": "u19_13",
         "category": "n5_curriculum",
         "unitNumber": 19,
-        "kanji": "お茶",
-        "furigana": "おちゃ",
-        "romaji": "ocha",
+        "kanji": "茶道",
+        "furigana": "さどう",
+        "romaji": "sadou",
         "meaning": "다도 (茶道)",
         "partOfSpeech": "명사",
         "level": "N5"
@@ -7702,20 +7458,7 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
       "title": "제 20과 문법 해설",
       "pattern": "食べる？ / 行くよ / 美味しいね",
       "description": "です/ます를 떼고 친한 사이에서 쓰는 반말 보통형입니다. 의문문은 끝을 올리는 것으로 か를 대신합니다.",
-      "examples": [
-        {
-          "sentence": [
-            {
-              "kanji": "要る",
-              "furigana": "いる"
-            },
-            {
-              "kanji": "です"
-            }
-          ],
-          "translation": "필요하다입니다."
-        }
-      ]
+      "examples": []
     },
     "words": [
       {
@@ -7963,3 +7706,19 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
     ]
   }
 ];
+
+export const N5_CURRICULUM_UNITS: CurriculumUnit[] = CURRICULUM_UNITS.map((unit) => ({
+  ...unit,
+  grammarLesson: {
+    ...unit.grammarLesson,
+    examples: (GRAMMAR_EXAMPLES[unit.unitNumber] ?? []).map((example) => ({
+      sentence: example.segments,
+      translation: example.translation,
+    })),
+  },
+  words: unit.words.map((word) => ({
+    ...word,
+    usage: word.usage ?? WORD_USAGE[word.id],
+    example: word.example ?? N5_WORD_EXAMPLES[word.id],
+  })),
+}));

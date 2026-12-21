@@ -4146,15 +4146,15 @@ export const N5_QUIZ_QUESTIONS: QuizQuestion[] = [
     "unitNumber": 19,
     "type": "word_reading",
     "question": "다음 한자의 올바른 후리가나(읽는 법)를 고르세요.",
-    "japaneseText": "お茶",
+    "japaneseText": "茶道",
     "options": [
       "つよい (tsuyoi)",
-      "おちゃ (ocha)",
+      "さどう (sadou)",
       "のぼります (noborimasu)",
       "すもう (sumou)"
     ],
     "correctIndex": 1,
-    "explanation": "お茶의 올바른 읽는 법은 [おちゃ]이며, 뜻은 \"다도 (茶道)\"입니다."
+    "explanation": "茶道의 올바른 읽는 법은 [さどう]이며, 뜻은 \"다도 (茶道)\"입니다."
   },
   {
     "id": "q_gen_278",
