@@ -94,7 +94,7 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
   };
 
   const guide = getUnitGuide(currentUnit);
-  const grammarExample = currentUnit.grammarLesson.examples[0];
+  const grammarExamples = currentUnit.grammarLesson.examples;
 
   return (
     <div className="space-y-4">
@@ -252,27 +252,33 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
             </div>
           </div>
 
-          {grammarExample && (
-            <div className="rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-500">단원 문법 예문</div>
-                  <div className="mt-1 text-sm font-bold text-slate-800 font-japanese">
-                    <FuriganaText segments={grammarExample.sentence} showFurigana={showFurigana} />
+          {grammarExamples.length > 0 && (
+            <div className="space-y-2">
+              {grammarExamples.map((grammarExample, index) => (
+                <div key={`${currentUnit.unitNumber}-${index}`} className="rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-500">
+                        단원 문법 예문{grammarExamples.length > 1 ? ` ${index + 1}` : ''}
+                      </div>
+                      <div className="mt-1 text-sm font-bold text-slate-800 font-japanese">
+                        <FuriganaText segments={grammarExample.sentence} showFurigana={showFurigana} />
+                      </div>
+                      <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{grammarExample.translation}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => playTTS(segmentsToKana(grammarExample.sentence))}
+                      className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[10px] font-bold text-indigo-600 transition hover:bg-indigo-50"
+                      aria-label={`단원 문법 예문 ${index + 1} 듣기`}
+                      title="단원 문법 예문 듣기"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>예문 듣기</span>
+                    </button>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{grammarExample.translation}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => playTTS(segmentsToKana(grammarExample.sentence))}
-                  className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[10px] font-bold text-indigo-600 transition hover:bg-indigo-50"
-                  aria-label="단원 문법 예문 듣기"
-                  title="단원 문법 예문 듣기"
-                >
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>예문 듣기</span>
-                </button>
-              </div>
+              ))}
             </div>
           )}
 

@@ -1,6 +1,7 @@
 import { CurriculumUnit } from '@/types';
+import { N5_WORD_EXAMPLES } from '@/data/n5WordExamples';
 
-export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
+const CURRICULUM_UNITS: CurriculumUnit[] = [
   {
     "unitNumber": 1,
     "title": "제 1과: 첫 만남 & 자기소개",
@@ -20,10 +21,58 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
               "furigana": "わたし"
             },
             {
-              "kanji": "です"
+              "kanji": "は"
+            },
+            {
+              "kanji": "学生",
+              "furigana": "がくせい"
+            },
+            {
+              "kanji": "です。"
             }
           ],
-          "translation": "나, 저입니다."
+          "translation": "저는 학생입니다."
+        },
+        {
+          "sentence": [
+            {
+              "kanji": "私",
+              "furigana": "わたし"
+            },
+            {
+              "kanji": "は"
+            },
+            {
+              "kanji": "学生",
+              "furigana": "がくせい"
+            },
+            {
+              "kanji": "ではありません。"
+            }
+          ],
+          "translation": "저는 학생이 아닙니다."
+        },
+        {
+          "sentence": [
+            {
+              "kanji": "田中",
+              "furigana": "たなか"
+            },
+            {
+              "kanji": "さん"
+            },
+            {
+              "kanji": "は"
+            },
+            {
+              "kanji": "学生",
+              "furigana": "がくせい"
+            },
+            {
+              "kanji": "ですか。"
+            }
+          ],
+          "translation": "다나카 씨는 학생이에요?"
         }
       ]
     },
@@ -7963,3 +8012,11 @@ export const N5_CURRICULUM_UNITS: CurriculumUnit[] = [
     ]
   }
 ];
+
+export const N5_CURRICULUM_UNITS: CurriculumUnit[] = CURRICULUM_UNITS.map((unit) => ({
+  ...unit,
+  words: unit.words.map((word) => ({
+    ...word,
+    example: word.example ?? N5_WORD_EXAMPLES[word.id],
+  })),
+}));
