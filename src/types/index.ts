@@ -20,6 +20,28 @@ export interface ExampleSentence {
   translation: string;
 }
 
+export interface WordUsageItem {
+  text: string;
+  reading?: string;
+  note?: string;
+}
+
+export interface WordUsageForm extends WordUsageItem {
+  label: string;
+}
+
+export interface WordUsageSituation {
+  label: string;
+  example: ExampleSentence;
+}
+
+export interface WordUsageInfo {
+  conjugations?: WordUsageForm[];
+  particles?: WordUsageItem[];
+  expressions?: WordUsageItem[];
+  situations?: WordUsageSituation[];
+}
+
 export interface WordCard {
   id: string;
   category: StudyCategory;
@@ -31,6 +53,7 @@ export interface WordCard {
   partOfSpeech?: string;
   level?: 'N5' | 'N4' | 'N3' | 'Basic';
   tags?: string[];
+  usage?: WordUsageInfo;
   example?: ExampleSentence;
   appliedSentence?: {
     segments: RubySegment[];

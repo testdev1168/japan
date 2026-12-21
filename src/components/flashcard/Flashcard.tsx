@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { WordCard } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
+import WordUsageInfo from '@/components/common/WordUsageInfo';
 import { speakJapanese, wordToKana } from '@/utils/tts';
 import { studyStorage } from '@/services/studyStorage';
 import { RotateCw, Volume2 } from 'lucide-react';
@@ -121,6 +122,8 @@ export default function Flashcard({
                   </div>
                 </div>
               )}
+
+              <WordUsageInfo usage={card.usage} />
             </div>
           )}
         </div>

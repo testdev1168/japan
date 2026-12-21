@@ -1,3 +1,5 @@
+import type { QuizQuestion } from '@/types';
+
 /**
  * 로컬 스토리지 기반 학습 이력 저장 서비스
  * - 암기(외운) 단어 ID 목록
@@ -7,6 +9,8 @@
 const MEMORIZED_KEY = 'ja_memorized_word_ids';
 const STUDY_DATES_KEY = 'ja_study_dates';
 const REVIEW_KEY = 'ja_review_map';
+const WRONG_ANSWERS_KEY = 'ja_wrong_answers';
+const UNIT_MASTERY_KEY = 'ja_unit_mastery';
 export const STUDY_ACTIVITY_EVENT = 'ja:study-activity';
 
 /** 간격 반복(SRS 라이트) 복습 간격 (일 단위): 1일 → 2일 → 4일 → 7일 → 14일 */
@@ -45,6 +49,20 @@ export function addDays(dateStr: string, days: number): string {
 export interface ReviewEntry {
   level: number;
   nextDue: string; // 다음 복습 예정일 (YYYY-MM-DD)
+}
+
+export interface WrongAnswerEntry {
+  questionId: string;
+  unitNumber?: number;
+  selectedIndex: number;
+  correctIndex: number;
+  wrongCount: number;
+  lastAnsweredAt: string;
+}
+
+export interface UnitMasteryEntry {
+  results: Record<string, boolean>;
+  updatedAt: string;
 }
 
 export const studyStorage = {
@@ -124,5 +142,46 @@ export const studyStorage = {
       const entry = map[id];
       return !entry || entry.nextDue <= today;
     });
+  },
+
+  getWrongAnswers(): WrongAnswerEntry[] {
+    return readJson<WrongAnswerEntry[]>(WRONG_ANSWERS_KEY, []);
+  },
+
+  getUnitMasteryMap(): Record<string, UnitMasteryEntry> {
+    return readJson<Record<string, UnitMasteryEntry>>(UNIT_MASTERY_KEY, {});
+  },
+
+  recordQuizAnswer(question: QuizQuestion, selectedIndex: number): void {
+    const isCorrect = selectedIndex === question.correctIndex;
+    const answeredAt = new Date().toISOString();
+    const wrongAnswers = this.getWrongAnswers();
+    const previous = wrongAnswers.find((entry) => entry.questionId === question.id);
+    const updatedWrongAnswers = wrongAnswers.filter((entry) => entry.questionId !== question.id);
+
+    if (!isCorrect) {
+      updatedWrongAnswers.push({
+        questionId: question.id,
+        unitNumber: question.unitNumber,
+        selectedIndex,
+        correctIndex: question.correctIndex,
+        wrongCount: (previous?.wrongCount ?? 0) + 1,
+        lastAnsweredAt: answeredAt,
+      });
+    }
+    writeJson(WRONG_ANSWERS_KEY, updatedWrongAnswers);
+
+    if (question.unitNumber !== undefined) {
+      const masteryMap = this.getUnitMasteryMap();
+      const key = String(question.unitNumber);
+      const current = masteryMap[key] ?? { results: {}, updatedAt: answeredAt };
+      masteryMap[key] = {
+        results: { ...current.results, [question.id]: isCorrect },
+        updatedAt: answeredAt,
+      };
+      writeJson(UNIT_MASTERY_KEY, masteryMap);
+    }
+
+    this.recordToday();
   },
 };

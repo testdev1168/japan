@@ -6,6 +6,7 @@ import { speakJapanese, wordToKana } from '@/utils/tts';
 import CategoryTabs from '@/components/flashcard/CategoryTabs';
 import Flashcard from '@/components/flashcard/Flashcard';
 import FuriganaText from '@/components/common/FuriganaText';
+import WordUsageInfo from '@/components/common/WordUsageInfo';
 import {
   Layers,
   LayoutGrid,
@@ -354,6 +355,8 @@ export default function WordBankView() {
               <div className="text-[11px] text-slate-400 mt-0.5">{word.example.translation}</div>
             </div>
           )}
+
+          <WordUsageInfo usage={word.usage} />
         </div>
       </div>
     );
@@ -452,6 +455,12 @@ export default function WordBankView() {
               <FuriganaText segments={word.example.segments} />
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">{word.example.translation}</div>
+          </div>
+        )}
+
+        {word.usage && (
+          <div className="px-3 pb-2">
+            <WordUsageInfo usage={word.usage} />
           </div>
         )}
       </div>

@@ -12,6 +12,8 @@ import { Flame, CalendarDays, BarChart3, BookOpen, Layers, TrendingUp, RotateCcw
 export default function StatsView() {
   const allWords = useMemo(() => wordService.getCombinedWords(), []);
   const memorizedIds = useMemo(() => studyStorage.getMemorizedIds(), []);
+  const unitMasteryMap = useMemo(() => studyStorage.getUnitMasteryMap(), []);
+  const wrongAnswerCount = useMemo(() => studyStorage.getWrongAnswers().length, []);
   const studyDates = useMemo(() => studyStorage.getStudyDates(), []);
   const streak = useMemo(() => studyStorage.getStreak(), []);
 
@@ -45,9 +47,20 @@ export default function StatsView() {
     return N5_CURRICULUM_UNITS.map((u) => {
       const total = u.words.length;
       const done = u.words.filter((w) => memorizedIds.includes(w.id)).length;
-      return { unitNumber: u.unitNumber, title: u.title, total, done };
+      const masteryResults = unitMasteryMap[String(u.unitNumber)]?.results ?? {};
+      const masteryAnswered = Object.keys(masteryResults).length;
+      const masteryCorrect = Object.values(masteryResults).filter(Boolean).length;
+      const masteryPercent = masteryAnswered > 0 ? Math.round((masteryCorrect / masteryAnswered) * 100) : 0;
+      return {
+        unitNumber: u.unitNumber,
+        title: u.title,
+        total,
+        done,
+        masteryAnswered,
+        masteryPercent,
+      };
     });
-  }, [memorizedIds]);
+  }, [memorizedIds, unitMasteryMap]);
 
   return (
     <div className="space-y-4">
@@ -111,6 +124,19 @@ export default function StatsView() {
         <span className="text-lg font-extrabold text-sky-600">{dueReviewCount}개</span>
       </div>
 
+      <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex items-center gap-2">
+          <span className="rounded-xl bg-rose-50 p-2 text-rose-600">
+            <BookOpen className="h-4 w-4" />
+          </span>
+          <div>
+            <h3 className="text-sm font-bold text-slate-800">오답 노트</h3>
+            <p className="text-[11px] text-slate-400">퀴즈 탭에서 틀린 문제를 다시 풀 수 있습니다.</p>
+          </div>
+        </div>
+        <span className="text-lg font-extrabold text-rose-500">{wrongAnswerCount}개</span>
+      </div>
+
       {/* 3. 카테고리별 진행률 */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <div className="flex items-center gap-2">
@@ -143,13 +169,13 @@ export default function StatsView() {
           <span className="p-2 bg-sky-50 text-sky-600 rounded-xl">
             <BookOpen className="w-4 h-4" />
           </span>
-          <h3 className="text-sm font-bold text-slate-800">N5 정규 코스 단원별 암기</h3>
+          <h3 className="text-sm font-bold text-slate-800">N5 단원별 암기 & 퀴즈 이해도</h3>
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {unitRows.map((u) => (
             <div
               key={u.unitNumber}
-              className={`flex-shrink-0 w-20 p-2.5 rounded-xl border text-center transition ${
+              className={`flex-shrink-0 w-24 p-2.5 rounded-xl border text-center transition ${
                 u.done === u.total && u.total > 0
                   ? 'bg-emerald-50 border-emerald-200'
                   : u.done > 0
@@ -158,14 +184,17 @@ export default function StatsView() {
               }`}
             >
               <div className="text-[10px] font-bold text-slate-500">제 {u.unitNumber}과</div>
-              <div className="text-xs font-extrabold text-slate-800 mt-0.5">
-                {u.done}/{u.total}
+              <div className="mt-0.5 text-xs font-extrabold text-slate-800">
+                {u.done}/{u.total}<span className="ml-1 text-[9px] font-medium text-slate-400">암기</span>
               </div>
               <div className="w-full bg-slate-200/70 rounded-full h-1 mt-1.5 overflow-hidden">
                 <div
                   className={`h-full rounded-full ${u.done === u.total && u.total > 0 ? 'bg-emerald-500' : 'bg-indigo-400'}`}
                   style={{ width: `${u.total > 0 ? Math.round((u.done / u.total) * 100) : 0}%` }}
                 />
+              </div>
+              <div className="mt-1.5 text-[9px] font-semibold text-slate-400">
+                이해도 {u.masteryAnswered > 0 ? `${u.masteryPercent}%` : '미측정'}
               </div>
             </div>
           ))}

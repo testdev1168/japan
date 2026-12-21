@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CurriculumUnit, WordCard } from '@/types';
 import FuriganaText from '@/components/common/FuriganaText';
+import WordUsageInfo from '@/components/common/WordUsageInfo';
 import Flashcard from '@/components/flashcard/Flashcard';
 import { segmentsToKana, speakJapanese, wordToKana } from '@/utils/tts';
 import {
@@ -349,6 +350,8 @@ export default function CurriculumView({ units }: CurriculumViewProps) {
                   <div className="text-xs font-bold text-slate-700 pl-7">
                     뜻: <span className="text-indigo-600 font-extrabold">{word.meaning}</span>
                   </div>
+
+                  <WordUsageInfo usage={word.usage} />
 
                   {example && (
                     <div className="border-t border-slate-100/90 pl-7 pt-2">
