@@ -1,4 +1,5 @@
 import type { ExampleSentence, RubySegment } from '@/types';
+import { N5_WORD_EXAMPLES_UNITS_2_TO_5 } from '@/data/n5WordExamplesUnits2To5';
 
 const example = (segments: RubySegment[], translation: string): ExampleSentence => ({
   segments,
@@ -347,4 +348,5 @@ export const N5_WORD_EXAMPLES: Record<string, ExampleSentence> = {
     ],
     '저는 일본어를 공부하고 있습니다.',
   ),
+  ...N5_WORD_EXAMPLES_UNITS_2_TO_5,
 };
