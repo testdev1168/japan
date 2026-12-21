@@ -2,6 +2,7 @@ import type { ExampleSentence, RubySegment } from '@/types';
 import { N5_WORD_EXAMPLES_UNITS_2_TO_5 } from '@/data/n5WordExamplesUnits2To5';
 import { N5_WORD_EXAMPLES_UNITS_6_TO_10 } from '@/data/n5WordExamplesUnits6To10';
 import { N5_WORD_EXAMPLES_UNITS_11_TO_15 } from '@/data/n5WordExamplesUnits11To15';
+import { N5_WORD_EXAMPLES_UNITS_16_TO_20 } from '@/data/n5WordExamplesUnits16To20';
 
 const example = (segments: RubySegment[], translation: string): ExampleSentence => ({
   segments,
@@ -353,4 +354,5 @@ export const N5_WORD_EXAMPLES: Record<string, ExampleSentence> = {
   ...N5_WORD_EXAMPLES_UNITS_2_TO_5,
   ...N5_WORD_EXAMPLES_UNITS_6_TO_10,
   ...N5_WORD_EXAMPLES_UNITS_11_TO_15,
+  ...N5_WORD_EXAMPLES_UNITS_16_TO_20,
 };
